@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An Athenian Odyssey: A Narrative Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Athenian Marble -->
+    <!-- Application Structure Plan: A vertical narrative journey with a sticky side-navigation. This structure guides the user through the content in a logical, story-like sequence, prioritizing content and readability. The sticky navigation provides constant context and control, preventing the user from getting lost in a long scroll. Each destination is a self-contained section with its own internal structure (History, Legends, Visitor Info) to organize the comprehensive information effectively. The final "Compendium" section separates practical planning from the discovery-focused journey. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Full destination narratives -> Goal: Deep Inform/Engage -> Viz/Method: Long-form text sections with clear typography and callout boxes for key facts -> Interaction: Scroll-based -> Justification: Best for presenting rich, detailed textual information without interruption.
+        - Report Info: Destination sub-topics (History, Legends, etc.) -> Goal: Navigation within section -> Viz/Method: Sticky sub-navigation links per section -> Interaction: Smooth scroll to anchor -> Justification: Allows users to easily jump to specific information within a long content block.
+        - Report Info: Key facts/quotes -> Goal: Highlight/Summarize -> Viz/Method: Visually distinct callout boxes (styled divs) -> Interaction: None -> Justification: Breaks up long text and draws attention to important data points.
+        - Report Info: Practical planning data -> Goal: Actionable Advice -> Viz/Method: A dedicated final section with a clean, tabbed interface -> Interaction: Click tabs to switch between Metro, Dining, and Souvenirs -> Justification: Consolidates all practical info in one place, separating it from the narrative flow for focused planning.
+        - Report Info: Visit times/Ticket prices -> Goal: Compare/Plan -> Viz/Method: Horizontal Bar Charts -> Interaction: Hover for tooltips -> Justification: Integrated into the planning section to provide quick visual comparisons for budgeting and scheduling -> Library: Chart.js.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background-color: #fdfcf9;
+            color: #2d3748;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Lora', serif;
+        }
+        .hero-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1588416127244-52663b386477?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .side-nav a.active {
+            color: #b79453;
+            font-weight: 700;
+            border-left-color: #b79453;
+        }
+        .content-section:target {
+            animation: highlight 1.5s ease-in-out;
+        }
+        @keyframes highlight {
+            from { background-color: rgba(183, 148, 83, 0.1); }
+            to { background-color: transparent; }
+        }
+        .callout {
+            background-color: #f4f1ea;
+            border-left: 4px solid #b79453;
+        }
+        .tab-button.active {
+            border-bottom: 2px solid #b79453;
+            color: #b79453;
+        }
+        .fade-in-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased">
+<div style="min-height: 100vh;">
+    <!-- Hero Section -->
+    <section class="hero-bg relative min-h-[800px] w-full flex flex-col justify-center items-center text-white text-center p-4">
+        <h1 class="text-5xl md:text-7xl font-bold mb-4">An Athenian Odyssey</h1>
+        <p class="text-xl md:text-2xl max-w-3xl">A curated guide to the city of legends, where myth and metropolis meet.</p>
+        <a href="#acropolis" aria-label="Scroll down" class="absolute bottom-12 left-1/2 -translate-x-1/2 text-center animate-bounce">
+            <span class="text-4xl leading-none">&darr;</span>
+            <p class="text-sm mt-2 font-semibold tracking-wider">SCROLL DOWN</p>
+        </a>
+    </section>
+
+    <!-- Main Content Wrapper -->
+    <div class="container mx-auto mt-16">
+        <div class="flex flex-col lg:flex-row gap-12">
+            <!-- Sticky Side Navigation -->
+            <aside class="lg:w-1/4 lg:sticky lg:top-16 self-start">
+                <div class="p-4 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold mb-4">Destinations</h3>
+                    <nav id="side-nav-menu" class="side-nav flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0">
+                        <a href="#acropolis" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">1. The Acropolis</a>
+                        <a href="#acropolis-museum" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">2. Acropolis Museum</a>
+                        <a href="#ancient-agora" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">3. Ancient Agora</a>
+                        <a href="#plaka" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">4. Plaka & Anafiotika</a>
+                        <a href="#archaeological-museum" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">5. National Archaeological Museum</a>
+                        <a href="#olympian-zeus" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">6. Temple of Olympian Zeus</a>
+                        <a href="#panathenaic-stadium" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">7. Panathenaic Stadium</a>
+                        <a href="#monastiraki" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">8. Monastiraki & Roman Agora</a>
+                        <a href="#syntagma" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">9. Syntagma Square</a>
+                        <a href="#lycabettus" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap">10. Lycabettus Hill</a>
+                        <a href="#compendium" class="block py-2 px-3 border-l-4 border-transparent hover:text-[#b79453] transition whitespace-nowrap font-bold">✈️ Trip Planner</a>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Content Sections -->
+            <main class="lg:w-3/4">
+                <article id="acropolis" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">1. The Sacred Rock: The Acropolis</h2>
+                    <img src="https://images.unsplash.com/photo-1528114637623-33958742f89a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" class="w-full rounded-lg shadow-lg" alt="The Parthenon temple on the Acropolis of Athens at sunset.">
+                    <div class="callout p-4">
+                        <p class="italic text-lg">"The enduring symbol of Athens, a rocky citadel towering nearly 70 meters above the sprawling city below."</p>
+                    </div>
+                    <h3 class="text-2xl font-bold">The Chronicle of the Crown Jewel</h3>
+                    <p>The story of the Acropolis begins long before the golden age. Evidence suggests the hill was inhabited as early as the fourth millennium BC and was first known as Cecropia, named after the mythical King Cecrops. The first major fortifications were erected in the 13th century BC by the Mycenaeans. The site's most defining moment came with the Greco-Persian Wars. In 480 BC, the forces of Xerxes sacked Athens and razed the Acropolis. Upon their return, the Athenians took a solemn vow never to rebuild the sanctuaries, leaving the ruins as a perpetual war memorial.</p>
+                    <p>In 447 BC, the statesman Pericles persuaded the popular assembly to embark on an ambitious, 50-year building project. Under his direction, and with the genius of architects like Ictinus and Callicrates and the sculptor Phidias, the Acropolis was reborn. This program gave rise to the architectural masterpieces that define the site today: the majestic Parthenon, the monumental Propylaea, the elegant Temple of Athena Nike, and the sacred, complex Erechtheion.</p>
+                    <h3 class="text-2xl font-bold">Legends of the Gods</h3>
+                    <p>The stones of the Acropolis are steeped in myth, none more central than the contest for patronage of the city itself. Athena, goddess of wisdom, and Poseidon, god of the sea, vied for the honor. Poseidon struck the ground with his trident, and a spring of saltwater burst forth. Athena, in turn, touched the ground with her spear, and from it grew the first olive tree. The Athenians deemed Athena's gift more valuable, and so the city was named in her honor. The Erechtheion is believed to stand on the very spot of this contest.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Tickets:</strong> The most economical option is the combo ticket from `hhticket.gr`.</li>
+                        <li><strong>Timing:</strong> Visit early in the morning or late in the afternoon to avoid crowds and heat.</li>
+                        <li><strong>Access:</strong> Metro Red Line (M2) to **Acropoli** station.</li>
+                        <li><strong>Navigating the Site:</strong> Your ascent begins at the **Propylaea**. To your right is the **Temple of Athena Nike**. Ahead lie the **Erechtheion** and the **Parthenon**.</li>
+                    </ul>
+                </article>
+
+                <article id="acropolis-museum" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">2. The Modern Ark: The Acropolis Museum</h2>
+                    <img src="https://images.unsplash.com/photo-1590130523933-9ac3311d7a8f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" class="w-full rounded-lg shadow-lg" alt="The Parthenon Gallery inside the Acropolis Museum, with the actual Parthenon visible through the glass walls.">
+                    <h3 class="text-2xl font-bold">Architecture as a Narrative</h3>
+                    <p>Opened in 2009, the Acropolis Museum is a modern marvel designed by architect Bernard Tschumi. It is a direct and brilliant response to the long-standing historical debate over the repatriation of the Parthenon Marbles. The building is elevated on over 100 concrete pillars, floating above an active archaeological site. The top-floor Parthenon Gallery is ingeniously rotated to align perfectly with the Parthenon itself, creating a breathtaking and constant dialogue between the sculptures and their original home.</p>
+                    <h3 class="text-2xl font-bold">Masterpieces in the Light</h3>
+                    <p>Highlights of the museum include the five original **Caryatids**, the graceful female figures that served as columns for the porch of the Erechtheion. The journey culminates in the **Parthenon Gallery**. Here, bathed in natural light, the surviving sculptural decoration of the Parthenon is displayed in the same arrangement as it was on the ancient temple.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Location & Tickets:</strong> On the Dionysiou Areopagitou pedestrian street. The ticket is separate from the Acropolis site. Purchase only from the official website: `theacropolismuseum.gr`.</li>
+                        <li><strong>Insider's Tip:</strong> Visit the museum *before* you ascend the Acropolis. The context it provides is invaluable.</li>
+                        <li><strong>Amenities:</strong> The museum features an excellent second-floor restaurant with panoramic views.</li>
+                    </ul>
+                </article>
+
+                <article id="ancient-agora" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">3. The Cradle of Democracy: The Ancient Agora</h2>
+                    <img src="https://images.unsplash.com/photo-1626023435261-a9310811a29f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1332&q=80" class="w-full rounded-lg shadow-lg" alt="The well-preserved Temple of Hephaestus standing on a hill overlooking the ruins of the Ancient Agora.">
+                    <div class="callout p-4"><p class="italic text-lg">"If the Acropolis was the sacred soul of Athens, the Ancient Agora was its vibrant, beating heart."</p></div>
+                    <h3 class="text-2xl font-bold">The Heartbeat of the Polis</h3>
+                    <p>For nearly a thousand years, this sprawling area at the foot of the Acropolis was the center of all aspects of public life: political, commercial, administrative, social, and judicial. This was where citizens came to shop, conduct business, participate in religious festivals, and, most importantly, practice the world's first democracy. The very ground you walk on was once trod by Plato, Aristotle, Socrates, and the statesmen who shaped the course of Western history.</p>
+                    <h3 class="text-2xl font-bold">Landmarks of Democracy and Commerce</h3>
+                    <p><strong>The Temple of Hephaestus:</strong> Perched on a low hill overlooking the Agora, this is the best-preserved Doric temple from ancient Greece. <strong>The Stoa of Attalos:</strong> This magnificent two-story colonnaded building dominates the eastern side of the Agora. It functioned as an elaborate ancient "shopping mall" and today houses the excellent Museum of the Ancient Agora.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Tickets & Access:</strong> Included in the combo ticket. The main entrance is on Adrianou Street, near the Monastiraki area.</li>
+                        <li><strong>Navigating the Site:</strong> Begin at the Museum in the Stoa of Attalos. It provides a superb introduction to the site and its history.</li>
+                        <li><strong>Time Allotment:</strong> To fully appreciate both the museum and the extensive archaeological park, plan to spend at least two to three hours.</li>
+                    </ul>
+                </article>
+
+                <article id="plaka" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">4. The Old City's Embrace: Plaka & Anafiotika</h2>
+                    <img src="https://images.unsplash.com/photo-1619023289748-0c31a7c88d04?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" class="w-full rounded-lg shadow-lg" alt="A charming, narrow alleyway in the Anafiotika neighborhood, with whitewashed walls and blooming flowers.">
+                    <h3 class="text-2xl font-bold">The Neighborhood of the Gods</h3>
+                    <p>Nestled on the northern and eastern slopes at the foot of the Acropolis is Pláka, the oldest continuously inhabited neighborhood in Athens. Known as the "Neighborhood of the Gods," Pláka is a historic labyrinth of narrow, cobblestoned streets, charming neoclassical mansions, tiny Byzantine churches, and lively tavernas.</p>
+                    <h3 class="text-2xl font-bold">A Cycladic Isle on the Hillside</h3>
+                    <p>Tucked away on the highest reaches of Pláka is a tiny, magical enclave that feels like a world apart: Anafiotika. This "village within a city" is a slice of the Cycladic islands transported to the heart of the metropolis. Its story begins in the mid-19th century when King Otto recruited the best masons from the island of Anafi. Working by night, they built their homes in the architectural style they knew: small, whitewashed cubic houses with flat roofs and narrow, winding alleyways draped in bougainvillea.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Getting Lost:</strong> The true joy of these neighborhoods lies in aimless wandering.</li>
+                        <li><strong>Key Streets:</strong> The main artery of Pláka is Adrianou Street.</li>
+                        <li><strong>Hidden Gems:</strong> Keep an eye out for the Choragic Monument of Lysicrates and the church of Agios Nikolaos Ragavas.</li>
+                    </ul>
+                </article>
+
+                <article id="archaeological-museum" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">5. The Treasury of a Nation: National Archaeological Museum</h2>
+                    <img src="https://images.unsplash.com/photo-1683530699299-48243423930a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1332&q=80" class="w-full rounded-lg shadow-lg" alt="The golden Mask of Agamemnon on display at the National Archaeological Museum.">
+                    <h3 class="text-2xl font-bold">A Panorama of Hellenic Civilization</h3>
+                    <p>While the Acropolis Museum focuses specifically on one site, the National Archaeological Museum offers a breathtaking panorama of the entire ancient Greek world. It is the largest museum in Greece and is rightly considered one of the most important archaeological museums globally, housing a staggering collection of more than 11,000 exhibits.</p>
+                    <h3 class="text-2xl font-bold">The Unmissable Icons</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>The Mycenaean Collection:</strong> The centerpiece is the world-famous gold funerary "Mask of Agamemnon."</li>
+                        <li><strong>The Artemision Bronze:</strong> A colossal bronze statue recovered from a shipwreck, depicting either Zeus or Poseidon.</li>
+                        <li><strong>The Antikythera Mechanism:</strong> Considered the world's first analog computer, used to predict astronomical positions.</li>
+                        <li><strong>The Thera Frescoes:</strong> Remarkably preserved wall paintings from the settlement of Akrotiri on Santorini.</li>
+                    </ul>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Location and Transport:</strong> Located at 44 Patission Street. The easiest way to get there is by metro to either **Victoria** station (Line 1) or **Omonia** station (Lines 1 & 2).</li>
+                        <li><strong>Tickets and Hours:</strong> General admission is 12€. It opens later on Tuesdays (1:00 PM).</li>
+                    </ul>
+                </article>
+
+                <article id="olympian-zeus" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">6. The Colossus of Athens: Temple of Olympian Zeus</h2>
+                    <img src="https://images.unsplash.com/photo-1595744834336-d8d2c5f0c5a8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" class="w-full rounded-lg shadow-lg" alt="The colossal remaining columns of the Temple of Olympian Zeus, with the Acropolis visible in the background.">
+                    <h3 class="text-2xl font-bold">An Emperor's Ambition</h3>
+                    <p>Southeast of the Acropolis stand the colossal ruins of what was once the largest temple in all of Greece, a monument so vast that it took over 600 years to complete. Its completion was not undertaken by a Greek leader, but by the Roman Emperor Hadrian in 132 AD. Hadrian was a passionate philhellene, and finishing the grandest temple in Greece was a masterful act of political messaging. It positioned Rome not as a brutal conqueror, but as a wealthy and powerful successor to the Greek legacy.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Tickets and Location:</strong> Included in the combo ticket. Its location between the Acropolis and Syntagma Square makes it an easy and worthwhile stop.</li>
+                        <li><strong>Photography Tip:</strong> The site offers some of the best photo opportunities in Athens. The remaining columns create a dramatic frame for the Acropolis.</li>
+                    </ul>
+                </article>
+
+                <article id="panathenaic-stadium" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">7. The Arena of Glory: Panathenaic Stadium</h2>
+                    <img src="https://images.unsplash.com/photo-1614539913491-a52a55de1495?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" class="w-full rounded-lg shadow-lg" alt="A wide-angle view of the all-marble Panathenaic Stadium, also known as Kallimarmaro.">
+                    <h3 class="text-2xl font-bold">The Dawn of the Olympics</h3>
+                    <p>Known to Athenians as the *Kallimarmaro* ("beautifully marbled"), the Panathenaic Stadium is a monument to the enduring spirit of athletic competition. It is the only major stadium in the world built entirely of marble. Its modern rebirth came with the revival of the Olympic Games. The stadium was meticulously reconstructed to host the opening and closing ceremonies of the first modern Olympics in 1896. This reconstruction was a profound act of modern nation-building, powerfully reconnecting modern Greece with its glorious classical past.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Tickets and Hours:</strong> General admission is 10€ and can only be purchased at the stadium's ticket booth. It includes a very informative audio guide.</li>
+                        <li><strong>What to See:</strong> Be sure to explore the vaulted underground passage, which was used by ancient athletes to enter the arena.</li>
+                    </ul>
+                </article>
+
+                <article id="monastiraki" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">8. The Roman and Ottoman Heart: Monastiraki</h2>
+                    <img src="https://images.unsplash.com/photo-1629537424368-736f8321d4d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" class="w-full rounded-lg shadow-lg" alt="A bustling view of Monastiraki Square with its flea market stalls and the Acropolis in the background.">
+                    <h3 class="text-2xl font-bold">When Rome Ruled Athens</h3>
+                    <p>By the 1st century BC, the original Ancient Agora had become too small. To address this, a new marketplace, the Roman Agora, was constructed just to the east. It contains one of the most remarkable structures in Athens: the Tower of the Winds. This ingenious octagonal marble tower is considered the world's first meteorological station.</p>
+                    <h3 class="text-2xl font-bold">The Enduring Bazaar</h3>
+                    <p>The Roman Agora flows directly into Monastiraki Square, one of the most vibrant public spaces in Athens. The square is the gateway to the famous Monastiraki Flea Market, a tradition that dates back to the early 19th century. Here you can find a dizzying array of goods, from handmade leather sandals to genuine antiques.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Tickets and Location:</strong> The Roman Agora is included in the combo ticket. The entire area is easily accessible from the Monastiraki metro station.</li>
+                        <li><strong>Navigating the Market:</strong> For genuine antiques and curiosities, explore the shops around Avissinias Square.</li>
+                    </ul>
+                </article>
+
+                <article id="syntagma" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">9. The Modern Center Stage: Syntagma Square</h2>
+                    <img src="https://images.unsplash.com/photo-1603000631273-3c133a0abd29?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" class="w-full rounded-lg shadow-lg" alt="The Evzones performing the Changing of the Guard ceremony in front of the Hellenic Parliament at Syntagma Square.">
+                    <h3 class="text-2xl font-bold">The Birth of a Modern Nation</h3>
+                    <p>Syntagma Square is the political and historical heart of modern Athens. Its name translates to "Constitution Square," commemorating a pivotal moment in Greek history. On September 3, 1843, a popular and military uprising gathered here to demand that the country's first monarch, King Otto, grant the nation a constitution. The square is dominated by the Hellenic Parliament building, which was originally the Royal Palace.</p>
+                    <h3 class="text-2xl font-bold">The Evzones' Solemn Dance</h3>
+                    <p>At the base of the Parliament building lies the Tomb of the Unknown Soldier, guarded around the clock by an elite ceremonial unit known as the *Evzones*. Their Changing of the Guard ceremony is a must-see spectacle. Every element is symbolic: the pleated kilt, or *foustanella*, is said to have 400 pleats to represent the 400 years of Ottoman rule.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Location and Transport:</strong> Syntagma Square is the central hub of Athens, served by the Syntagma metro station.</li>
+                        <li><strong>Viewing the Ceremony:</strong> The Changing of the Guard takes place every hour on the hour. A much larger, more elaborate ceremony takes place every Sunday morning at 11:00 AM.</li>
+                    </ul>
+                </article>
+
+                <article id="lycabettus" class="content-section space-y-8 p-4 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">10. The View from the Top: Lycabettus Hill</h2>
+                    <img src="https://images.unsplash.com/photo-1603063991316-9538813138b3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" class="w-full rounded-lg shadow-lg" alt="A stunning panoramic sunset view over the city of Athens from the top of Lycabettus Hill.">
+                    <div class="callout p-4"><p class="italic text-lg">"The highest point in Athens, offering the most breathtaking panoramic view of the city."</p></div>
+                    <h3 class="text-2xl font-bold">Panoramic Glory</h3>
+                    <p>Lycabettus Hill offers an unparalleled 360-degree view across the entire Attica basin, from the mountains to the Aegean Sea. It's the ideal spot to watch the sunset paint the city in hues of gold and orange. At its summit, you'll find the picturesque 19th-century Chapel of St. George, a café, and a restaurant to savor the moment.</p>
+                    <h3 class="text-2xl font-bold">Visitor's Compass</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Best For:</strong> Unforgettable panoramic sunsets.</li>
+                        <li><strong>Access:</strong> The easiest way up is the funicular railway, which departs from the corner of Ploutarchou and Aristippou streets. The nearest metro station is Evangelismos (Line M3).</li>
+                        <li><strong>Duration:</strong> Allow 1-2 hours, especially if you plan to stay for the sunset.</li>
+                    </ul>
+                </article>
+
+                <section id="compendium" class="content-section space-y-8 p-4 mt-16 fade-in-on-scroll">
+                    <h2 class="text-4xl font-bold border-b-2 border-[#b79453] pb-2">✈️ Trip Planner: A Traveler's Compendium</h2>
+                    <p>Here you will find all the practical information you need to organize your trip to Athens, from transportation and dining to shopping and budgeting.</p>
+                    
+                    <div id="tabs-container">
+                        <div class="border-b border-gray-200">
+                            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                                <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg active" data-tab="charts">📊 Charts</button>
+                                <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg" data-tab="metro">🚇 Metro</button>
+                                <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg" data-tab="dining">🍽️ Dining</button>
+                                <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg" data-tab="souvenirs">🎁 Souvenirs</button>
+                            </nav>
+                        </div>
+                        <div class="py-8">
+                            <div class="tab-pane" id="charts-content">
+                                <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                                    <div>
+                                        <h4 class="text-xl font-bold text-center mb-4">Estimated Visit Times (hours)</h4>
+                                        <div class="chart-container h-96"><canvas id="visitTimeChart"></canvas></div>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xl font-bold text-center mb-4">Ticket Costs (€)</h4>
+                                        <div class="chart-container h-96"><canvas id="ticketPriceChart"></canvas></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane hidden" id="metro-content">
+                                <h4 class="text-xl font-bold mb-2">Navigating Athens: A Guide to the Metro</h4>
+                                <p>The Athens Metro is the fastest, cleanest, and most reliable way to get around. The three main lines will take you to nearly every destination in this guide. A standard ticket costs €1.20 (valid for 90 minutes), while the 3-day tourist ticket for €20 offers unlimited travel and a round trip to/from the airport.</p>
+                            </div>
+                            <div class="tab-pane hidden" id="dining-content">
+                                <h4 class="text-xl font-bold mb-2">An Athenian Feast: Dining Recommendations</h4>
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li><strong>Rooftops with a View:</strong> Kuzina, GH Attikos Restaurant, Thissio View.</li>
+                                    <li><strong>Traditional Tavernas in Plaka:</strong> Taverna Saita, The Old Tavern of Psaras.</li>
+                                    <li><strong>Casual & Cafés:</strong> Thanasis or Bairaktaris for souvlaki, Little Kook for a fairytale atmosphere.</li>
+                                </ul>
+                            </div>
+                            <div class="tab-pane hidden" id="souvenirs-content">
+                                <h4 class="text-xl font-bold mb-2">Bringing Athens Home: A Guide to Souvenirs</h4>
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li><strong>Handmade Leather Sandals:</strong> Melissinos Art – The Poet Sandalmaker.</li>
+                                    <li><strong>Museum-Quality Replicas:</strong> At the gift shops of the Acropolis Museum and the National Archaeological Museum.</li>
+                                    <li><strong>Contemporary Design:</strong> Shops like Forget Me Not in Plaka.</li>
+                                    <li><strong>Edible Gifts:</strong> Olive oil, honey, herbs, ouzo, or mastiha.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer class="bg-[#2d3748] text-white text-center p-8 mt-16">
+        <p>&copy; 2025 An Athenian Odyssey. Curating your adventure.</p>
+    </footer>
+</div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const destinationData = {
+            acropolis: { name: 'Acropolis', visitTime: 2.5, ticketPrice: 30 },
+            'acropolis-museum': { name: 'Acropolis Museum', visitTime: 2.5, ticketPrice: 15 },
+            'ancient-agora': { name: 'Ancient Agora', visitTime: 2.5, ticketPrice: 30 },
+            plaka: { name: 'Plaka & Anafiotika', visitTime: 2, ticketPrice: 0 },
+            'archaeological-museum': { name: 'Nat. Arch. Museum', visitTime: 3, ticketPrice: 12 },
+            'olympian-zeus': { name: 'Temple of Olympian Zeus', visitTime: 0.75, ticketPrice: 30 },
+            'panathenaic-stadium': { name: 'Panathenaic Stadium', visitTime: 1, ticketPrice: 10 },
+            monastiraki: { name: 'Monastiraki', visitTime: 2, ticketPrice: 30 },
+            syntagma: { name: 'Syntagma Square', visitTime: 0.5, ticketPrice: 0 },
+            lycabettus: { name: 'Lycabettus Hill', visitTime: 1.5, ticketPrice: 0 },
+        };
+
+        // Side navigation activation on scroll
+        const sections = document.querySelectorAll('.content-section');
+        const navLinks = document.querySelectorAll('#side-nav-menu a');
+        const observerOptions = { rootMargin: '-20% 0px -80% 0px', threshold: 0 };
+
+        const sectionObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.id;
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, observerOptions);
+        sections.forEach(section => sectionObserver.observe(section));
+
+        // Fade-in animation on scroll
+        const fadeElements = document.querySelectorAll('.fade-in-on-scroll');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        fadeElements.forEach(el => fadeObserver.observe(el));
+
+        // Tabs functionality for Compendium
+        const tabsContainer = document.getElementById('tabs-container');
+        if (tabsContainer) {
+            const tabButtons = tabsContainer.querySelectorAll('.tab-button');
+            const tabPanes = tabsContainer.querySelectorAll('.tab-pane');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const tabId = button.dataset.tab + '-content';
+                    tabPanes.forEach(pane => {
+                        pane.classList.toggle('hidden', pane.id !== tabId);
+                    });
+                });
+            });
+        }
+        
+        // Charts
+        const visitTimeLabels = Object.values(destinationData).map(d => d.name);
+        const visitTimeValues = Object.values(destinationData).map(d => d.visitTime);
+        new Chart(document.getElementById('visitTimeChart'), {
+            type: 'bar',
+            data: {
+                labels: visitTimeLabels,
+                datasets: [{
+                    label: 'Estimated Visit Time (hours)',
+                    data: visitTimeValues,
+                    backgroundColor: '#3a5a7e',
+                    borderColor: '#b79453',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        const ticketPriceData = Object.values(destinationData).filter(d => d.ticketPrice > 0);
+        const ticketPriceLabels = ticketPriceData.map(d => [30].includes(d.ticketPrice) ? `${d.name} (Combo)` : d.name);
+        const ticketPriceValues = ticketPriceData.map(d => d.ticketPrice);
+        new Chart(document.getElementById('ticketPriceChart'), {
+            type: 'bar',
+            data: {
+                labels: ticketPriceLabels,
+                datasets: [{
+                    label: 'Ticket Price (€)',
+                    data: ticketPriceValues,
+                    backgroundColor: '#b79453',
+                    borderColor: '#3a5a7e',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+    </script>
+</body>
+</html>
